@@ -33,7 +33,9 @@ function startQuick(){connect();$('menuStatus').textContent='Searching for a rea
 function createPrivate(){
   connect();
   $('menuStatus').textContent='Creating private room...';
-  socket.emit('create-room', {
+  socket.emit('createRoom', {
+    name: $('playerName').value,
+    color: '#dfff43',
     map: mapKey
   });
 }
