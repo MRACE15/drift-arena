@@ -30,7 +30,13 @@ function showMenu(){ $('menu').classList.remove('hide');$('shade').classList.rem
 function showRace(){ $('menu').classList.add('hide');$('shade').classList.add('hide');$('hud').classList.remove('hide');$('topbar').classList.remove('hide');$('roomPill').textContent='ROOM '+roomCode; $('raceTitle').textContent=maps[mapKey].title; }
 function connect(){if(!socket){socket=io({transports:['websocket','polling']});socket.on('connect',()=>toast('Connected to race server'));socket.on('disconnect',()=>toast('Connection lost. Reconnecting…'));socket.on('notice',toast);socket.on('waitingOpponent',m=>{$('menuStatus').textContent=m;waiting=true});socket.on('joined',d=>{roomCode=d.code;$('menuStatus').textContent='Room '+d.code+' created. Waiting for racers…';$('roomPill').textContent='ROOM '+d.code});socket.on('roomUpdate',d=>{$('playerCount').textContent=d.players.length+' / 4 PLAYERS';for(const p of d.players){if(p.id!==socket.id&&!opponents.has(p.id)){const c=makeCar(new THREE.Color(p.color||'#ff6545').getHex());scene.add(c);opponents.set(p.id,c)}}for(const [id,c] of opponents){if(!d.players.some(p=>p.id===id)){scene.remove(c);opponents.delete(id)}}});socket.on('raceStart',d=>{raceStarted=true;waiting=false;showRace();let n=3;$('raceStatus').textContent='STARTING IN '+n;const timer=setInterval(()=>{n--;if(n>0)$('raceStatus').textContent='STARTING IN '+n;else{$('raceStatus').textContent='GO!';toast('RACE STARTED');clearInterval(timer)}},1000)});socket.on('opponentState',d=>{const c=opponents.get(d.id);if(c){c.position.set(d.x,0,d.z);c.rotation.y=d.rot}});socket.on('opponentLap',d=>toast('Opponent completed lap '+d.lap));}}
 function startQuick(){connect();$('menuStatus').textContent='Searching for a real opponent…';socket.emit('quickPlay',{name:$('playerName').value,color:'#dfff43',map:mapKey});}
-function createPrivate(){connect();socket.emit('createRoom',{name:$('playerName').value,color:'#dfff43',map:mapKey});$('menuStatus').textContent='Private room created. Share your code.';}
+function createPrivate(){
+  connect();
+  $('menuStatus').textContent='Creating private room...';
+  socket.emit('create-room', {
+    map: mapKey
+  });
+}
 function joinPrivate(){connect();socket.emit('joinRoom',{code:$('roomInput').value,name:$('playerName').value,color:'#dfff43'});}
 $('quick').onclick=startQuick;$('private').onclick=createPrivate;$('join').onclick=joinPrivate;document.querySelectorAll('.mapcard').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mapcard').forEach(x=>x.classList.remove('active'));b.classList.add('active');buildMap(b.dataset.map)});
 // Keyboard + touch input
