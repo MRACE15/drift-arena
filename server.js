@@ -25,7 +25,7 @@ io.on('connection', socket => {
     rooms.set(code, room); joinRoom(socket, room, name, color);
   });
   socket.on('joinRoom', ({ code, name, color }) => {
-    const room = rooms.get(String(code || '').toUpperCase());
+    const room = rooms.get(String(code || '').trim().toUpperCase());
     if (!room) return socket.emit('notice', 'Room code not found.');
     joinRoom(socket, room, name, color);
   });
