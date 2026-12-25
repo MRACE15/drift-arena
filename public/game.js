@@ -48,8 +48,8 @@ async function enterRacingMode(){
     console.log('Landscape lock unavailable');
   }
 }
-function startQuick(){enterRacingMode()connect();$('menuStatus').textContent='Searching for a real opponent…';socket.emit('quickPlay',{name:$('playerName').value,color:'#dfff43',map:mapKey});}
-function createPrivate(){enterRacingMode()
+function startQuick(){enterRacingMode();connect();$('menuStatus').textContent='Searching for a real opponent…';socket.emit('quickPlay',{name:$('playerName').value,color:'#dfff43',map:mapKey});}
+function createPrivate(){enterRacingMode();
   connect();
   $('menuStatus').textContent='Creating private room...';
   socket.emit('createRoom', {
@@ -58,7 +58,7 @@ function createPrivate(){enterRacingMode()
     map: mapKey
   });
 }
-function joinPrivate(){enterRacingMode()connect();socket.emit('joinRoom',{code:$('roomInput').value,name:$('playerName').value,color:'#dfff43'});}
+function joinPrivate(){enterRacingMode();connect();socket.emit('joinRoom',{code:$('roomInput').value,name:$('playerName').value,color:'#dfff43'});}
 $('quick').onclick=startQuick;$('private').onclick=createPrivate;$('join').onclick=joinPrivate;document.querySelectorAll('.mapcard').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mapcard').forEach(x=>x.classList.remove('active'));b.classList.add('active');buildMap(b.dataset.map)});
 // Keyboard + touch input
 addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=false);
